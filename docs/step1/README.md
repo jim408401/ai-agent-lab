@@ -17,14 +17,48 @@
 
 ```bash
 git clone https://github.com/jim408401/ai-agent-lab.git && cd ai-agent-lab
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-cp .env.example .env    # 填入 LLM_API_KEY 與 LLM_MODEL
-pytest                  # 不需要 API key，全部用假模型測試
+
+# 1. 建立並啟動虛擬環境（需要 Python 3.10 以上）
+python3 --version            # macOS 內建多半是 3.9，太舊就先 brew install python@3.12
+python3 -m venv .venv
+source .venv/bin/activate    # Windows：py -m venv .venv 後執行 .venv\Scripts\activate
+which python                 # 確認指向 .../ai-agent-lab/.venv/bin/python
+
+# 2. 把本專案安裝進虛擬環境（一定要做，否則會出現 No module named 'agentlab'）
+python -m pip install -e ".[dev]"
+
+# 3. 設定模型
+cp .env.example .env         # 填入模型設定，見下方說明
+
+# 4. 測試與執行
+python -m pytest             # 應顯示 25 passed，不需要 API key
 python labs/step1/01_agent_loop.py
 ```
 
-想省錢可以用 Ollama 跑本機模型（教材第 2 章用的 Qwen3）：安裝 Ollama 後 `ollama pull qwen3:4b`，`.env` 設定見 `.env.example`。小模型的工具呼叫比較不穩，這本身就是很好的觀察材料。
+**為什麼都寫成 `python -m ...`？** 啟動虛擬環境後，`python` 一定是 `.venv` 裡的版本。直接打 `pytest` 或 `pip` 時，如果虛擬環境裡還沒裝，shell 會找到系統全域的版本，它看不到虛擬環境裡的套件。用 `python -m pytest`、`python -m pip` 可以避免這個問題。
+
+**`-e` 是什麼？** 可編輯安裝。`agentlab/` 不是 PyPI 上的套件，而是這個 repo 自己的程式碼；`-e` 讓 Python 直接讀 repo 裡的檔案，你改完程式碼會立刻生效，不用重新安裝。
+
+**用 Ollama 跑本機模型（免費）**：安裝 Ollama 後下載模型，`.env` 寫成：
+
+```bash
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_API_KEY=ollama           # Ollama 不檢查 key，任意字串即可
+LLM_MODEL=gemma4:e4b         # 或 qwen3:4b（教材第 2 章使用）
+EMBED_MODEL=bge-m3:latest    # 可選：開啟 Lab 04 的向量混合檢索
+```
+
+小模型的工具呼叫比較不穩。如果模型只回文字、畫面上沒有出現 🔧，換一個模型比較看看，這本身就是很好的觀察材料。
+
+**常見問題**
+
+| 症狀 | 原因與解法 |
+|---|---|
+| `zsh: command not found: python` | macOS 只有 `python3`。建立虛擬環境時用 `python3`，啟動後就能用 `python` |
+| `No module named 'agentlab'` | 還沒在虛擬環境裡執行 `python -m pip install -e ".[dev]"` |
+| pytest 錯誤路徑出現 `/Library/Frameworks/...` | 用到了系統全域的 pytest，改用 `python -m pytest` |
+| VS Code 跳出 `python.terminal.useEnvFile` 提示 | 按 Don't Show Again 即可，程式會自己讀 `.env` |
+| 請求 `localhost:11434` 連線失敗 | Ollama 沒有在執行，打開 Ollama app 或執行 `ollama serve` |
 
 ---
 
