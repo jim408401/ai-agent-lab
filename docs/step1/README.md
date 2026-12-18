@@ -17,7 +17,9 @@
 
 ```bash
 git clone https://github.com/jim408401/ai-agent-lab.git && cd ai-agent-lab
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 --version      # 需要 3.10 以上；macOS 內建多半是 3.9，請先 brew install python@3.12
+python3 -m venv .venv && source .venv/bin/activate   # Windows: py -m venv .venv 再 .venv\Scripts\activate
+# 進入 .venv 後，python 和 pip 指令就會指向虛擬環境
 pip install -e ".[dev]"
 cp .env.example .env    # 填入 LLM_API_KEY 與 LLM_MODEL
 pytest                  # 不需要 API key，全部用假模型測試
