@@ -35,11 +35,13 @@ tests/               單元測試與每個 Lab 的冒煙測試
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # 需要 Python 3.10+
-pip install -e ".[dev]"
-cp .env.example .env        # 填入 API key 與模型名稱，支援任何 OpenAI 相容服務（含 Ollama）
-pytest                      # 不需要 API key
+python -m pip install -e ".[dev]"                    # 必須先安裝本專案
+cp .env.example .env        # 填入模型設定，支援任何 OpenAI 相容服務（含 Ollama）
+python -m pytest            # 不需要 API key
 python labs/step1/01_agent_loop.py
 ```
+
+安裝細節、Ollama 設定與常見錯誤請見 [Step 1 學習指南](docs/step1/README.md#環境設定)。
 
 ## Step 1 實驗
 
