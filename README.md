@@ -34,6 +34,7 @@ tests/               單元測試與每個 Lab 的冒煙測試
 ## 快速開始
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate   # 需要 Python 3.10+
 pip install -e ".[dev]"
 cp .env.example .env        # 填入 API key 與模型名稱，支援任何 OpenAI 相容服務（含 Ollama）
 pytest                      # 不需要 API key
